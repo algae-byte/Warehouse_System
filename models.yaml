@@ -1,0 +1,56 @@
+Products:
+  !code : unique
+  !name :
+  !description: 
+  !price : 
+  !barcode : unique (optional)
+  !sku : unique (optional)
+  !brand: foreignkey brand
+
+Brands:
+  !name : unique
+  !description (optional) :
+
+Suppliers:
+  !name
+  !address (optional)
+  !description (optional)
+
+Warehouse:
+  !name
+  !address (optional)
+  !description (optional)
+
+Store/Outlet:
+  !code : optional
+  !name :
+  !address (optional) :
+  !description (optional) :
+
+Customer:
+  !full_name :
+  !description (optional) :
+  !email : unique
+  !phone_number : unique
+
+Transaction:
+  !timestamp
+  !status
+  !TransactionType: foreignkey
+  !description (optional)
+  !from : genericForeignkey to : Customer | Warehouse | Store/Outlet
+  !to : 
+
+TransactionType: (Delivery,Receving,Adjustment,Transfer , pull-out)
+  !name : unique
+  !description (optional) :
+
+transaction_items:
+    !/product : foreignkey product
+    !quantity
+    !price_at_transaction
+    !transaction: foreignkey transaction
+    !/condition 
+    !/batch/lot# (optional)
+
+  / unique_together
