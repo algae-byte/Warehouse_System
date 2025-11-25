@@ -25,7 +25,7 @@ class Product(models.Model):
     is_deleted = models.BooleanField(default=False)
     img = models.ImageField(upload_to="products/", blank=True, null=True, default="placeholder.svg")
 
-    """barcode generator pag wlang nilagay"""
+    # barcode saver
     def save(self, *args, **kwargs):
         if not self.barcode:
             for _ in range(5):

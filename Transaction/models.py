@@ -11,7 +11,6 @@ class Type(models.TextChoices):
     TRANSFER = 'Transfer'
     PULLOUT = 'Pull-out'
 
-
 class TransactionType(models.Model):
     name = models.CharField(
         max_length=20,
@@ -21,9 +20,7 @@ class TransactionType(models.Model):
         default=Type.DELIVERY,
         unique=True)
     description = models.TextField(blank=True)
-
     is_deleted = models.BooleanField(default=False)
-
     def __str__ (self):
         return f'{self.name}'
     
@@ -67,16 +64,14 @@ class Transaction(models.Model):
     )
     destination_object_id = models.PositiveBigIntegerField(null=True, blank=True)
     destination = GenericForeignKey('destination_content_type', 'destination_object_id')
-
     is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
         return f'Transaction {self.id} - {self.transactionType.name} - {self.created_at}'
 
-    """validators dto"""
+    # validators
     def clean(self):
         allowed_models = {'customer', 'outlet', 'supplier', 'warehouse'}
-
         def validate_pair(content_type_field, object_id_field, label):
             ct = getattr(self, content_type_field)
             oid = getattr(self, object_id_field)
@@ -86,7 +81,6 @@ class Transaction(models.Model):
                 raise ValidationError({content_type_field: f"{label}: content type required when object id is set."})
             if ct and ct.model not in allowed_models:
                 raise ValidationError({content_type_field: f"{label}: invalid target model '{ct.app_label}.{ct.model}'. Allowed: {', '.join(sorted(allowed_models))}."})
-
         validate_pair('source_content_type', 'source_object_id', 'source')
         validate_pair('destination_content_type', 'destination_object_id', 'destination')
 
@@ -104,8 +98,6 @@ class TransactionItems(models.Model):
         blank=False,
         default=1.0
         )
-    
-    """can be diff from actual price"""
     price_at_transaction = models.FloatField(
         null=False,
         blank=False,
@@ -123,12 +115,10 @@ class TransactionItems(models.Model):
         blank=True,
         help_text="Condition of the product during transaction"
     )
-
     batch = models.CharField(
         max_length=50,
         blank=True
     )
-
     is_deleted = models.BooleanField(default=False)
 
     class Meta:

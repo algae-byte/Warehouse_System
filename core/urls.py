@@ -26,7 +26,7 @@ from rest_framework_simplejwt.views import (
 )
 from Warehouse.views import WarehouseAPIView, WarehouseDetailAPIView
 from Product.views import ProductAPIView, ProductDetailView
-from Transaction.views import TransactionView, TransactionDetailView, TransactionItemView, TransactionItemDetailView, TransactionTypeView
+from Transaction.views import TransactionView, TransactionItemView, TransactionTypeView, TransactionDetailView
 from Supplier.views import SupplierAPIView, SupplierDetailAPIView
 from Outlet.views import OutletAPIView, OutletDetailAPIView
 from Customer.views import CustomerAPIView, CustomerDetailAPIView
@@ -45,7 +45,7 @@ urlpatterns = [
     path('api/warehouses/', WarehouseAPIView.as_view()),
     path('api/products/', ProductAPIView.as_view()),
     path('api/transactions/', TransactionView.as_view()),
-    path('api/transactionitems/', TransactionItemView.as_view()),
+    # path('api/transactionitems/', TransactionItemView.as_view()),
     path('api/transactiontypes/', TransactionTypeView.as_view()),
     path('api/suppliers/', SupplierAPIView.as_view()),
     path('api/customers/', CustomerAPIView.as_view()),
@@ -57,10 +57,13 @@ urlpatterns = [
     path('api/products/detail/<int:pk>/', ProductDetailView.as_view()),
 
     path('api/transactions/detail/<int:pk>/', TransactionDetailView.as_view()),
-    path('api/transactionitems/detail/<int:pk>/', TransactionItemDetailView.as_view()),
+    # path('api/transactionitems/detail/<int:pk>/', TransactionItemDetailView.as_view()),
 
     path('api/suppliers/detail/<int:pk>/', SupplierDetailAPIView.as_view()),
     path('api/customers/detail/<int:pk>/', CustomerDetailAPIView.as_view()),
     path('api/outlet/detail/<int:pk>/', OutletDetailAPIView.as_view()),
-    path('api/brand/detail/<int:pk>/', BrandDetailAPIView.as_view())
+    path('api/brand/detail/<int:pk>/', BrandDetailAPIView.as_view()),
+
+    # transactions nested
+    path('api/', include('Transaction.urls')),
 ] + static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)
