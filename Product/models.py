@@ -20,6 +20,7 @@ class Product(models.Model):
         null=False,
         blank=False,
         default=1,
+        related_name='products',
         on_delete=models.CASCADE
     )
     is_deleted = models.BooleanField(default=False)

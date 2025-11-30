@@ -69,6 +69,12 @@ class Transaction(models.Model):
     def __str__(self):
         return f'Transaction {self.id} - {self.transactionType.name} - {self.created_at}'
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # If transaction is marked as deleted, mark all related items as deleted
+        if self.is_deleted:
+            self.transaction_items.all().update(is_deleted=True)
+
     # validators
     def clean(self):
         allowed_models = {'customer', 'outlet', 'supplier', 'warehouse'}
@@ -120,6 +126,13 @@ class TransactionItems(models.Model):
         blank=True
     )
     is_deleted = models.BooleanField(default=False)
+
+    def delete_transaction(self):
+        transaction_items = self
+        transaction = transaction_items.transaction
+        if transaction.is_deleted:
+            self.is_deleted = True
+            self.save()
 
     class Meta:
         unique_together = ['product', 'condition', 'batch']

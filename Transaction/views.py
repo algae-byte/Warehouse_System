@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from .models import Transaction, TransactionItems, TransactionType
-from .serializers import TransactionSerializer, TransactionItemSerializer, TransactionTypeSerializer
+from .serializers import TransactionSerializer, TransactionTypeSerializer, ItemSerializer
 from rest_framework.response import Response
 from rest_framework.permissions import DjangoModelPermissions
 from rest_framework import generics
@@ -23,24 +23,20 @@ class TransactionDetailView(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         # Perform soft delete instead of hard delete
         instance.is_deleted = True
-        instance.save()
+        instance.save()  # This will trigger the model's save method to update related items
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 class TransactionItemView(ModelViewSet):
-    serializer_class = TransactionItemSerializer
+    serializer_class = ItemSerializer
     permission_classes = [DjangoModelPermissions]
 
     def get_queryset(self):
         transaction_id = self.kwargs.get('transaction_id')
         queryset = TransactionItems.objects.all()
-
         if transaction_id:
-            # When accessed via transaction_id, include both deleted and non-deleted items so they can be restored
             queryset = queryset.filter(transaction_id=transaction_id)
         else:
-            # For general listing (not via transaction_id), only show non-deleted items
             queryset = queryset.filter(is_deleted=False)
-
         return queryset
 
     def get_object(self):
@@ -60,15 +56,6 @@ class TransactionItemView(ModelViewSet):
         instance.is_deleted = True
         instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-# class TransactionItemView(generics.ListCreateAPIView):
-#     queryset = TransactionItems.objects.all()
-#     serializer_class = TransactionItemSerializer
-#     permission_classes = [DjangoModelPermissions]
-# class TransactionItemDetailView(generics.RetrieveUpdateDestroyAPIView):
-#     queryset = TransactionItems.objects.all()
-#     serializer_class = TransactionItemSerializer
-#     permission_classes = [DjangoModelPermissions]
 
 class TransactionTypeView(generics.ListCreateAPIView):
     queryset = TransactionType.objects.all()

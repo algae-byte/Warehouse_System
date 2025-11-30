@@ -15,7 +15,7 @@ class Warehouse(models.Model):
         max_length=100,
         blank=True
     )
-    capacity = models.DecimalField(blank=True, null=True, max_digits=10, decimal_places=2)
+    # capacity = models.DecimalField(blank=True, null=True, max_digits=10, decimal_places=2)
     is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
