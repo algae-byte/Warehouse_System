@@ -21,9 +21,8 @@ class TransactionDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        # Perform soft delete instead of hard delete
         instance.is_deleted = True
-        instance.save()  # This will trigger the model's save method to update related items
+        instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 class TransactionItemView(ModelViewSet):
@@ -52,7 +51,6 @@ class TransactionItemView(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        # Perform soft delete instead of hard delete
         instance.is_deleted = True
         instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

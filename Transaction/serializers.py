@@ -18,6 +18,7 @@ class ItemSerializer(ModelSerializer):
         validators = []
 
 class TransactionSerializer(ModelSerializer):
+    transactionType = serializers.CharField(source='transactionType.name', read_only=True)
     transaction_items = ItemSerializer(many=True)
     class Meta:
         model = Transaction
@@ -37,12 +38,12 @@ class TransactionSerializer(ModelSerializer):
     
     def update(self, instance, validated_data):
         items_data = validated_data.pop('transaction_items', [])
-        # Update transaction first
+        # update transaction first
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
 
-        # Track existing items
+        # track existing items
         existing_items = {item.id: item for item in instance.transaction_items.all()}
 
         for item_data in items_data:
@@ -52,7 +53,6 @@ class TransactionSerializer(ModelSerializer):
             if item_id:
                 if item_id in existing_items:
                     item = existing_items.pop(item_id)
-                # item_data.pop('transaction', None)
                     for attr, value in item_data.items():
                         if attr != 'id':
                             setattr(item, attr, value)
@@ -67,17 +67,6 @@ class TransactionSerializer(ModelSerializer):
         for item in existing_items.values():
             item.is_deleted = True
             item.save(update_fields=['is_deleted'])
-
-        # # # SOFT-DELETE removed items instead of hard delete
-        # for item in existing_items.values():
-        #     if hasattr(item, 'is_deleted'):
-        #         item.is_deleted = True
-        #         item.save(update_fields=['is_deleted'])
-        #     elif hasattr(item, 'deleted'):
-        #         item.deleted = True
-        #         item.save(update_fields=['deleted'])
-        #     else:
-        #         pass
         return instance
     
     

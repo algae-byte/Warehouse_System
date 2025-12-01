@@ -24,9 +24,9 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenBlacklistView
 )
-from Warehouse.views import WarehouseAPIView, WarehouseDetailAPIView
+from Warehouse.views import WarehouseAPIView, WarehouseDetailAPIView, WarehouseStockConditionAPIView
 from Product.views import ProductAPIView, ProductDetailView
-from Transaction.views import TransactionView, TransactionItemView, TransactionTypeView, TransactionDetailView
+from Transaction.views import TransactionView, TransactionTypeView, TransactionDetailView
 from Supplier.views import SupplierAPIView, SupplierDetailAPIView
 from Outlet.views import OutletAPIView, OutletDetailAPIView
 from Customer.views import CustomerAPIView, CustomerDetailAPIView
@@ -66,4 +66,7 @@ urlpatterns = [
 
     # transactions nested
     path('api/', include('Transaction.urls')),
+
+    # warehouse stock
+    path('api/warehouse/<int:warehouse_id>/stock/', WarehouseStockConditionAPIView.as_view()),
 ] + static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

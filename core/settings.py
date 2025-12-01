@@ -51,7 +51,9 @@ INSTALLED_APPS = [
     'Supplier',
     'Customer',
     'Brand',
-    'Outlet'
+    'Outlet',
+
+    'django_extensions',
 ]
 
 # Filters

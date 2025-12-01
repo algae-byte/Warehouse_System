@@ -29,6 +29,7 @@ class Status(models.TextChoices):
     PROCESSED = 'Processed'
     DELIVERED = 'Delivered'
     CANCELLED = 'Cancelled'
+    ONGOING = 'Ongoing'
     
 class Transaction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, editable=False)
@@ -67,11 +68,11 @@ class Transaction(models.Model):
     is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
-        return f'Transaction {self.id} - {self.transactionType.name} - {self.created_at}'
+        return f'Transaction {self.id} - {self.transactionType.name} - {self.source_content_type}{self.source_object_id} > {self.destination_content_type}{self.destination_object_id}'
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        # If transaction is marked as deleted, mark all related items as deleted
+        # if transaction is marked as deleted, mark all related items as deleted
         if self.is_deleted:
             self.transaction_items.all().update(is_deleted=True)
 
@@ -90,6 +91,12 @@ class Transaction(models.Model):
         validate_pair('source_content_type', 'source_object_id', 'source')
         validate_pair('destination_content_type', 'destination_object_id', 'destination')
 
+class Condition_Choices(models.TextChoices):
+    NEW_GOOD = 'New/Good'
+    DAMAGED = 'Damaged'
+    EXPIRED = 'Expired'
+    RETURNED = 'Returned'
+    REFURBISHED = 'Refurbished'
 
 class TransactionItems(models.Model):
     product = models.ForeignKey(
@@ -116,9 +123,12 @@ class TransactionItems(models.Model):
         related_name='transaction_items',
         on_delete=models.CASCADE
     )
+    
     condition = models.CharField(
         max_length=50,
-        blank=True,
+        choices=Condition_Choices.choices,
+        blank=False,
+        default=Condition_Choices.NEW_GOOD,
         help_text="Condition of the product during transaction"
     )
     batch = models.CharField(
