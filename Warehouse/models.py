@@ -19,4 +19,3 @@ class Warehouse(models.Model):
 
     def __str__(self):
         return f'{self.name} loc:{self.address} '
-    

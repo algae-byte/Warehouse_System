@@ -5,12 +5,12 @@ from rest_framework.response import Response
 from rest_framework.permissions import DjangoModelPermissions
 from rest_framework import generics
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.decorators import action
 from rest_framework import status
+
 
 # Create your views here.
 class TransactionView(generics.ListCreateAPIView):
-    queryset = Transaction.objects.all()
+    queryset = Transaction.objects.all().order_by("-created_at")
     serializer_class = TransactionSerializer
     permission_classes = [DjangoModelPermissions]
 
@@ -19,7 +19,7 @@ class TransactionDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = TransactionSerializer
     permission_classes = [DjangoModelPermissions]
 
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self):
         instance = self.get_object()
         instance.is_deleted = True
         instance.save()
@@ -49,7 +49,7 @@ class TransactionItemView(ModelViewSet):
         self.check_object_permissions(self.request, obj)
         return obj
 
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self):
         instance = self.get_object()
         instance.is_deleted = True
         instance.save()

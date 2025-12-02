@@ -5,7 +5,7 @@ from datetime import timedelta
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 
-# Models (you confirmed these paths)
+# Models
 from Warehouse.models import Warehouse
 from Product.models import Product
 from Brand.models import Brand
@@ -14,9 +14,7 @@ from Customer.models import Customer
 from Supplier.models import Supplier
 from Outlet.models import Outlet
 
-# ---------------------------
 # Helpers
-# ---------------------------
 def generate_unique_sku():
     """3 letters + 5 digits, retry until unique"""
     while True:
@@ -39,9 +37,7 @@ def random_datetime_last_8_weeks():
     seconds = random.randint(0, 86400)
     return now - timedelta(days=days_ago, seconds=seconds)
 
-# ---------------------------
 # Create auxiliary records
-# ---------------------------
 def create_warehouses(n=3):
     if Warehouse.objects.count() < n:
         for i in range(1, n+1):
@@ -76,7 +72,7 @@ def create_products(brand, warehouses, min_products=10):
                 brand=brand,
                 price=random.randint(10, 150),
                 sku=generate_unique_sku(),
-                warehouse=random.choice(warehouses),  # if Product model has a default warehouse FK
+                warehouse=random.choice(warehouses),
                 code=generate_unique_code()
             )
     return list(Product.objects.all())
@@ -142,7 +138,6 @@ def create_outlets():
     return list(Outlet.objects.all())
 
 def create_transaction_types():
-    # Create TransactionType entries for each value in Type
     for t_name in Type.values:
         TransactionType.objects.get_or_create(name=t_name)
 
@@ -151,11 +146,9 @@ def create_transaction_types():
     transfer_type = TransactionType.objects.get(name=Type.TRANSFER)
     return receiving_type, delivery_type, transfer_type
 
-# ---------------------------
 # Main run()
-# ---------------------------
 def run():
-    print("🔧 Starting full seed: warehouses, products, customers, suppliers, outlets, transactions...\n")
+    print("🔧 Starting full seed with mandatory source & destination...\n")
 
     # 1. Warehouses
     warehouses = create_warehouses(n=3)
@@ -183,25 +176,26 @@ def run():
     customer_ct = ContentType.objects.get_for_model(Customer)
     outlet_ct = ContentType.objects.get_for_model(Outlet)
 
-    # In-memory stock map to guarantee no negative stock
+    # In-memory stock map
     warehouse_stock = {w.id: {p.id: 0 for p in products} for w in warehouses}
 
-    # 6. INITIAL RECEIVING: give each warehouse an initial stock for each product
-    print("📥 Creating initial receiving transactions (one per product per warehouse)...")
+    # 6. INITIAL STOCK: supplier → warehouse
+    print("📥 Creating initial supplier → warehouse stock...")
     for warehouse in warehouses:
         for product in products:
+            supplier = random.choice(suppliers)
             qty = random.randint(50, 200)
+
             transaction = Transaction.objects.create(
                 transactionType=receiving_type,
                 status=Status.DELIVERED,
-                source_content_type=None,
+                source_content_type=supplier_ct,
                 destination_content_type=warehouse_ct,
-                source_object_id=None,
+                source_object_id=supplier.id,
                 destination_object_id=warehouse.id,
-                description=f"Initial receiving of {product.name}"
+                description=f"Initial receiving of {product.name} from {supplier.name}"
             )
 
-            # randomize timestamp
             created_date = random_datetime_last_8_weeks()
             Transaction.objects.filter(id=transaction.id).update(
                 created_at=created_date,
@@ -219,11 +213,10 @@ def run():
 
             warehouse_stock[warehouse.id][product.id] += qty
 
-    # 7. SUPPLIER → WAREHOUSE deliveries (incoming)
-    print("📦 Creating supplier → warehouse deliveries...")
-    suppliers_list = suppliers
+    # 7. SUPPLIER → WAREHOUSE deliveries
+    print("📦 Creating additional supplier → warehouse deliveries...")
     for _ in range(40):
-        supplier = random.choice(suppliers_list)
+        supplier = random.choice(suppliers)
         warehouse = random.choice(warehouses)
         product = random.choice(products)
         qty = random.randint(20, 150)
@@ -255,14 +248,12 @@ def run():
 
         warehouse_stock[warehouse.id][product.id] += qty
 
-    # 8. WAREHOUSE → CUSTOMER deliveries (outgoing)
+    # 8. WAREHOUSE → CUSTOMER deliveries
     print("🚚 Creating warehouse → customer deliveries...")
-    customers_list = customers
     for _ in range(50):
         warehouse = random.choice(warehouses)
-        customer = random.choice(customers_list)
+        customer = random.choice(customers)
 
-        # choose only products with stock to avoid negatives
         available = [p for p in products if warehouse_stock[warehouse.id][p.id] > 0]
         if not available:
             continue
@@ -298,12 +289,11 @@ def run():
 
         warehouse_stock[warehouse.id][product.id] -= qty
 
-    # 9. WAREHOUSE → OUTLET deliveries (outgoing)
+    # 9. WAREHOUSE → OUTLET deliveries
     print("🏬 Creating warehouse → outlet deliveries...")
-    outlets_list = outlets
     for _ in range(50):
         warehouse = random.choice(warehouses)
-        outlet = random.choice(outlets_list)
+        outlet = random.choice(outlets)
 
         available = [p for p in products if warehouse_stock[warehouse.id][p.id] > 0]
         if not available:
@@ -340,7 +330,7 @@ def run():
 
         warehouse_stock[warehouse.id][product.id] -= qty
 
-    # 10. WAREHOUSE ↔ WAREHOUSE transfers (in/out)
+    # 10. WAREHOUSE ↔ WAREHOUSE transfers
     print("🔁 Creating warehouse ↔ warehouse transfers...")
     for _ in range(60):
         source = random.choice(warehouses)
@@ -382,8 +372,7 @@ def run():
             batch=str(random.randint(10000,99999))
         )
 
-        # update in-memory stock
         warehouse_stock[source.id][product.id] -= qty
         warehouse_stock[destination.id][product.id] += qty
 
-    print("✔ Finished seeding warehouse data with no negative stock.\n")
+    print("✔ Finished seeding warehouse data with mandatory source & destination.\n")

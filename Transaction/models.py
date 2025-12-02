@@ -49,10 +49,11 @@ class Transaction(models.Model):
         ContentType,
         on_delete=models.CASCADE,
         related_name='transaction_source',
-        null=True,
-        blank=True,
+        null=False,
+        blank=False,
+        default=0
     )
-    source_object_id = models.PositiveBigIntegerField(null=True, blank=True)
+    source_object_id = models.PositiveBigIntegerField(null=False, blank=False, default=0)
     source = GenericForeignKey('source_content_type', 'source_object_id')
 
     # destination
@@ -60,10 +61,11 @@ class Transaction(models.Model):
         ContentType,
         on_delete=models.CASCADE,
         related_name='transaction_destination',
-        null=True,
-        blank=True,
+        null=False,
+        blank=False,
+        default=0
     )
-    destination_object_id = models.PositiveBigIntegerField(null=True, blank=True)
+    destination_object_id = models.PositiveBigIntegerField(null=False, blank=False, default=0)
     destination = GenericForeignKey('destination_content_type', 'destination_object_id')
     is_deleted = models.BooleanField(default=False)
 

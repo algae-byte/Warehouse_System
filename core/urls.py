@@ -31,6 +31,7 @@ from Supplier.views import SupplierAPIView, SupplierDetailAPIView
 from Outlet.views import OutletAPIView, OutletDetailAPIView
 from Customer.views import CustomerAPIView, CustomerDetailAPIView
 from Brand.views import BrandAPIView, BrandDetailAPIView
+from Forecasting.views import ForecastProductDemandAPIView, ForecastWarehouseAPIView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -69,4 +70,9 @@ urlpatterns = [
 
     # warehouse stock
     path('api/warehouse/<int:warehouse_id>/stock/', WarehouseStockConditionAPIView.as_view()),
+
+    # forecast
+    path("api/forecast/product/<int:product_id>/", ForecastProductDemandAPIView.as_view()),
+    path("api/forecast/warehouse/<int:warehouse_id>/", ForecastWarehouseAPIView.as_view()),
+
 ] + static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

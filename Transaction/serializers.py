@@ -1,13 +1,6 @@
 from rest_framework.serializers import ModelSerializer
-from .models import Transaction, Type, TransactionType, TransactionItems
-from Product.serializers import ProductSerializer
 from rest_framework import serializers
-
-# class TransactionItemSerializer(ModelSerializer):
-#     product = ProductSerializer(read_only=True)
-#     class Meta:
-#         model = TransactionItems
-#         fields = '__all__'
+from .models import Transaction, Type, TransactionType, TransactionItems
 
 class ItemSerializer(ModelSerializer):
     id = serializers.IntegerField(required=False)
@@ -49,7 +42,7 @@ class TransactionSerializer(ModelSerializer):
         for item_data in items_data:
             item_id = item_data.get('id', None)
 
-            # UPDATE existing
+            # update existing
             if item_id:
                 if item_id in existing_items:
                     item = existing_items.pop(item_id)
@@ -60,7 +53,7 @@ class TransactionSerializer(ModelSerializer):
                     item.save()
                 else: 
                     continue
-            # CREATE new
+            # create new
             else:
                 TransactionItems.objects.create(transaction=instance, **item_data)
 

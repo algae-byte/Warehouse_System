@@ -18,7 +18,7 @@ class OutletDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = OutletSerializer
     permission_classes = [DjangoModelPermissions]
 
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self):
         instance = self.get_object()
         instance.is_deleted = True
         instance.save()

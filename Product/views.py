@@ -18,7 +18,7 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ProductSerializer
     permission_classes = [DjangoModelPermissions]     
 
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self):
         instance = self.get_object()
         instance.is_deleted = True
         instance.save()
